@@ -20,12 +20,15 @@ from src.common.utils import (
 )
 
 # Links for included namespaces
+NS_DEFAULT = "http://DILCIS.eu/XML/ERMS"
 NS_ERMS = "https://DILCIS.eu/XML/ERMS"
 NS_XSI = "http://www.w3.org/2001/XMLSchema-instance"
 NS_SCHEMATRON = "http://purl.oclc.org/dsdl/schematron"
 
 # Namespace dict with explicit prefix
+# Added default namespace to the dict since some e-archives go by that namespace.
 NSMAP = {
+    None: NS_DEFAULT,
     "erms": NS_ERMS,
     "xsi": NS_XSI
 }

@@ -10,7 +10,7 @@ The program is mainly intended for people in the regional or municipal sectors i
 
 It allows users to create Submission information packages according to FGS för Paketstruktur 2.0 and FGS för Ärende 2.0. 
 
-*Note: on October 16 2026 Riksarkivet decided on a new standard, FGS för Ärende 3.0 (which is based on CITS-ERMS v.3). Although technically backwards compatible in this implementation, this program does not use the schema and schematron files for this version.*
+*Note: on October 16 2026 Riksarkivet decided on a new standard, FGS för Ärende 3.0 (which is based on CITS-ERMS v.3). Although this implementation technically should be backwards compatible, this program does not use the schema and schematron files for this version and it has not been validated against this new ruleset.*
 
 
 ## Why is this program needed?
@@ -39,7 +39,7 @@ is ran through the CLI.
 #### To run the entire suite:
 Type:<br>
 `python -m src.cli.sip_packager`<br>
-when in the project root, `..\sip-packager` and the programs will be run in the correct order. You will be promted to answer a "y/n" terminal prompt to run or skip the optional program.
+when in the project root, `..\sip-packager` and the programs will be run in the correct order. You will be prompted to answer a "y/n" terminal prompt to run or skip the optional program.
 
 #### To run each program as standalone:
 All core generator programs (csip_structure, cits_erms, mets, package_to_zip) and the tool (normalize_filenames) can also be ran as standalone and breaking with the default paths given in run_config.json. Note however that they require the CSIP folder structure (as argument for --root) in order to be ran properly.

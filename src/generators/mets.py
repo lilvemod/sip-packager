@@ -24,6 +24,7 @@ from src.common.utils import (
 NS_METS = "http://www.loc.gov/METS/"
 NS_XLINK = "http://www.w3.org/1999/xlink"
 NS_CSIP = "https://DILCIS.eu/XML/METS/CSIPExtensionMETS"
+NS_SIP = "https://DILCIS.eu/XML/METS/SIPExtensionMETS"
 NS_XSI = "http://www.w3.org/2001/XMLSchema-instance"
 
 
@@ -31,7 +32,8 @@ NSMAP = {
     "mets": NS_METS,
     "xsi": NS_XSI,
     "xlink": NS_XLINK,
-    "csip": NS_CSIP
+    "csip": NS_CSIP,
+    "sip": NS_SIP
 }
 
 
@@ -40,22 +42,23 @@ def create_root_mets_element(submission) -> etree.Element:
     Adds the root element <mets> with its attributes and an xml-declaration.
     """
 
-    logging.info("Starting the creation of mets.xml")
+    logging.info("Starting the creation of METS.xml")
 
     mets = etree.Element(etree.QName(NS_METS, "mets"), nsmap=NSMAP)
 
     mets.set(etree.QName("OBJID"), f"IP_" + str(uuid.uuid4()))
     mets.set(etree.QName("LABEL"), submission.get("label", ""))
+    # The documentation for CSIP is inconsistent in that the PDF states "OTHER" as TYPE="" whilst DILCISVocabularies states "Other".
     mets.set(etree.QName("TYPE"), f"OTHER")
     mets.set(etree.QName(NS_CSIP, "OTHERTYPE"), submission.get("other_type", ""))
     mets.set(etree.QName("PROFILE"), submission.get("profile", ""))
     mets.set(
         etree.QName(NS_XSI, "schemaLocation"),
-        f"{NS_METS} schemas/mets.xsd {NS_XLINK} schemas/xlink.xsd {NS_CSIP} schemas/DILCISExtensionMETS.xsd"
+        f"{NS_METS} schemas/METS.xsd {NS_CSIP} schemas/DILCISExtensionMETS.xsd {NS_SIP} schemas/DILCISExtensionSIPMETS.xsd {NS_XLINK} schemas/xlink.xsd"
     )
 
     logging.debug(
-        "Created root <erms> element with namespaces, schema locations and other mandatory attributes.")
+        "Created root <mets> element with namespaces, schema locations and other mandatory attributes.")
     return mets
 
 
@@ -136,9 +139,18 @@ def create_metsHdr_element(mets_root: etree.Element, submission) -> etree.Elemen
         agent_creator_individual, etree.QName(NS_METS, "note"))
     agent_creator_individual_note.text = submission.get("creator_individual_contact", "")
 
+    # In this implementation, the submission agreement is used to refer to the submission agreements reference number, i.e. "diarienummer".
     submission_agreement_id = etree.SubElement(metsHdr, etree.QName(NS_METS, "altRecordID"))
     submission_agreement_id.set(etree.QName("TYPE"), "SUBMISSIONAGREEMENT")
     submission_agreement_id.text = submission.get("submission_agreement", "")
+
+    # In this implementation, the reference code is used for the id of the delivery, i.e. "leveransnummer".
+    reference_code_id = etree.SubElement(metsHdr, etree.QName(NS_METS, "altRecordID"))
+    reference_code_id.set(etree.QName("TYPE"), "REFERENCECODE")
+    reference_code_id.text = submission.get("reference_code", "")
+
+    document_id = etree.SubElement(metsHdr, etree.QName(NS_METS, "metsDocumentID"))
+    document_id.text = "METS.xml"
 
     logging.debug("Created <metsHdr> element and children.")
     return metsHdr
@@ -165,7 +177,8 @@ def add_fileGrps(mets_fileSec: etree.Element, sip_root: Path) -> list[etree.Elem
     # Stores the fileGrps that are created in a list by appending them in the for loop below
     created_fileGrps = []
 
-    # Based on the CSIP specification. If more subfolders should be added, they must be included here
+    # Based on the CSIP specification. If more subfolders should be added, they must be included here.
+    # Might be wise, therefore, to move this list to the config file for the submission_agreement in a future update.
     valid_subfolders = ["schemas", "representations", "metadata", "documentation"]
 
     for folder in valid_subfolders:
@@ -196,7 +209,7 @@ def add_fileGrps(mets_fileSec: etree.Element, sip_root: Path) -> list[etree.Elem
 def sha256_checksum(path: Path) -> str:
     """
     Calculates a checksum for a file using SHA-256 as a method.
-    Confirmed to generate valid checksums through checking generated checksum with that of another program for the same file
+    Confirmed to generate valid checksums through checking generated checksums with notepad++.
     """
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -219,6 +232,11 @@ def add_files_to_fileGrp(fileGrp: etree.Element, folder_path: Path, sip_root: Pa
 
         file_element = etree.SubElement(fileGrp, etree.QName(NS_METS, "file"))
         file_element.set("ID", "ID" + str(uuid.uuid4()))
+
+        # Always add these mimetypes, the guess type function is "spotty at best" when it comes to certain file types
+        mimetypes.add_type("application/xml", ".xml")
+        mimetypes.add_type("application/xml", ".sch")
+        mimetypes.add_type("application/xml", ".xsd")
 
         # Only checks the file extension, if the functions cannot guess the mimetype it gives a placeholder value
         mimetype, _ = mimetypes.guess_type(file_path.name)
@@ -244,8 +262,9 @@ def add_files_to_fileGrp(fileGrp: etree.Element, folder_path: Path, sip_root: Pa
         relative_path = file_path.relative_to(sip_root)
         flocat.set(etree.QName(NS_XLINK, "type"), "simple")
 
-        # Versions of FGS paketstruktur have had a requirement of the prefix "file:///", but is no longer there in CSIP. Can easily be added before the string of the relative path by concatenation if needed.
-        flocat.set(etree.QName(NS_XLINK, "href"), str(relative_path).replace("\\", "/"))
+        # Versions of FGS paketstruktur have had a requirement of the prefix "file:///", but is no longer there in CSIP. It is included here for convenience sake but might need to be removed for others.
+        # Normalize "\" to "/" for Windows paths, as the METS specification requires forward slashes in the path.
+        flocat.set(etree.QName(NS_XLINK, "href"), "file:///" + str(relative_path).replace("\\", "/"))
 
         added_files.append(file_element)
 
@@ -278,7 +297,7 @@ def add_structMap_csip(mets_root, folders):
 
 def build_mets_from_folder_structure(sip_root, submission):
     """
-    Calls each function that creates a section of the mets.xml-file.
+    Calls each function that creates a section of the METS.xml-file.
     """
     validate_root_path(sip_root)
     mets_root = create_root_mets_element(submission)
@@ -318,7 +337,7 @@ def main(argv=None) -> int:
 
         # The path MUST always be this for the CSIP structure
         # Path for where to save the XML-file that the program produces.
-        output_path = Path(args.output) if args.output else sip_root / "mets.xml"
+        output_path = Path(args.output) if args.output else sip_root / "METS.xml"
 
         # Build the xml-structure
         tree = build_mets_from_folder_structure(

@@ -203,7 +203,9 @@ def create_record_for_file(records_container, file_path, output_path, klassa, su
     appendix = etree.SubElement(additionalInformation, etree.QName(NS_ERMS, "appendix"))
     appendix.set("name", file_path.name)
     relative = file_path.relative_to(output_path.parent)
-    appendix.set("path", str(relative))
+    # Adding the "file:///" prefix is an older convention from previous implementations. It might not be necessary for all implementations.
+    # Normalize "\" to "/" for Windows paths, as the ERMS specification requires forward slashes in the path.
+    appendix.set("path", "file:///" + str(relative).replace("\\", "/"))
     if "_signerad" in file_name:
         eSignature = etree.SubElement(appendix, etree.QName(NS_ERMS, "eSignature"))
         eSignature.set("present", "true")

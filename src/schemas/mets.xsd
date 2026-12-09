@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- December, 2026 -->
+<!-- Updated the link to the xlink schema in @schemaLocation to the local schema file -->
+<!-- The version of the document that was hosted on https://www.loc.gov/standards/xlink/xlink.xsd can no longer be found -->
 <!-- METS: Metadata Encoding and Transmission Standard -->
 <!-- 
 This document is available under the Creative Commons CC0 1.0 Universal Public Domain Dedication (http://creativecommons.org/publicdomain/zero/1.0/). 
@@ -223,7 +226,7 @@ mptr and area elements for mapping MPEG21 DII Identifier values
 		This will allow arbitrary new attributes to be added to this element to support local needs.  The original use case was to identify the type of the note
 -->
 <xsd:schema targetNamespace="http://www.loc.gov/METS/" xmlns="http://www.loc.gov/METS/" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
-	<xsd:import namespace="http://www.w3.org/1999/xlink" schemaLocation="http://www.loc.gov/standards/xlink/xlink.xsd"/>
+	<xsd:import namespace="http://www.w3.org/1999/xlink" schemaLocation="schemas/xlink.xsd"/>
 	
 	<xsd:element name="mets">
 		<xsd:annotation>

@@ -3,12 +3,12 @@
 ## Description:
 The program produces a minimum profile CSIP package that can be delivered to an e-archive system if it adheres to the E-ARK specifications **CSIP v.2.1.0**, **SIP v.2.1.0** and **CITS-ERMS v.2.10**.
 
-The specifications include a folder structure within a ZIP-file along with at least two metadatafiles, mets.xml and erms.xml that describe the delivery of the SIP and its representations with metadata from the **KLASSA 2.1** classification schema for records management in the public sector.
+The specifications include a folder structure within a ZIP-file along with at least two metadatafiles, METS.xml and erms.xml that describe the delivery of the SIP and its representations with metadata from the **KLASSA 2.1** classification schema for records management in the public sector.
 
 ### Who is the program for?
 The program is mainly intended for people in the regional or municipal sectors in Sweden who work with e-archiving and digital preservation.
 
-It allows users to create Submission information packages according to FGS för Paketstruktur 2.0 and FGS för Ärende 2.0. 
+It allows users to create Submission information packages according to a simple implementation of FGS för Paketstruktur 2.0 and FGS för Ärende 2.0. 
 
 *Note: on October 16 2026 Riksarkivet decided on a new standard, FGS för Ärende 3.0 (which is based on CITS-ERMS v.3). Although this implementation technically should be backwards compatible, this program does not use the schema and schematron files for this version and it has not been validated against this new ruleset.*
 
@@ -66,7 +66,7 @@ To run the program successfully, it requires that you can provide a folder struc
 ![](/docs/example1_structure.png)
 
 #### example 2
-Under the class folders there can be another level of folders, which when created will be represented by an aggregation element of the type "caseFil" and be a child element the case folder it is contained within. CITS-ERMS does not allow for an aggregation to have both a child aggregation element AND records, so when a casefile folder exists within a class folder there can never be any files directly under that class folder. Note that this only is true for those class folders where there are casefile folders, and another class folder can have files directly under it.
+Under the class folders there can be another level of folders, which when created will be represented by an aggregation element of the type "caseFile" and be a child element the case folder it is contained within. CITS-ERMS does not allow for an aggregation to have both a child aggregation element AND records, so when a casefile folder exists within a class folder there can never be any files directly under that class folder. Note that this only is true for those class folders where there are casefile folders, and another class folder can have files directly under it.
 
 #### example 2 folder structure:
 
@@ -83,6 +83,17 @@ to install, run<br> `pip install lxml`
 
 to install, run<br> `pip install pandas`
 
+### testing
+The suite of unit tests is not complete, but to run those that do exist the program currently makes use of pytest.
+All related files can be found under sip-packager/tests.
+
+#### pytest
+
+to install, run <br> `pip install pytest`
+
+For each python file that sip-packager runs there will be a corresponding test file, that uses the name of the program file with the added prefix "test_".
+To run a test, simply run <br> `pytest test_[name_of_python_file].py`from sip-packager/tests.
+
 ### run_config.json
 In the subfolder /config there is a configuration file called "run_config.json". It holds three key-value pairs that are part of the setup of the program.
 
@@ -96,7 +107,7 @@ In the subfolder /config there is a configuration file called "run_config.json".
 In the subfolder config there is a configuration file called "klassa_processer.json". This file holds key-value pairs for **ALL** areas of operations (verksamhetsområden, VO, in swedish) and groups of processes (processgrupper, PG, in swedish) from Klassa 2.1 with the designation as key and description as value. The program cits-erms.py checks the name of the folder to look up its corresponding key in the JSON-file and gives the value of the key as the value of that aggregations description element.
 
 ### submission_agreement.json
-In the subfolder config/profiles there is a configuration file called "submission_agreement.json". This file holds 17 key value pairs and is used to give values to the mets-file that describes a few fields regarding the submission that might change between each delivery. Each key-value pair maps to a corresponding element in CSIP. Read through the CSIP and SIP specifications if any pair is not self-explanatory.
+In the subfolder config/profiles there is a configuration file called "submission_agreement.json". This file holds a number of key value pairs and is used to give values to the mets-file that describes a few fields regarding the submission that might change between each delivery. Each key-value pair maps to a corresponding element in CSIP. Read through the CSIP and SIP specifications if any pair is not self-explanatory.
 
 
 ## Additional tools:

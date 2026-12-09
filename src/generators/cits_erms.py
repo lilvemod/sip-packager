@@ -179,7 +179,8 @@ def create_record_for_file(records_container, file_path, output_path, klassa, su
     )
 
     file_name = str(file_path.name)
-    clean_file_name = file_name.replace("_sekretess", "").replace("_signerad", "").replace("_", "")
+    clean_file_name = file_name
+    clean_file_name = clean_file_name.replace("_sekretess", "").replace("_signerad", "").replace("_", "")
 
 
     title = etree.SubElement(record, etree.QName(NS_ERMS, "title"))
